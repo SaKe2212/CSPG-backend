@@ -1,0 +1,8 @@
+
+from feedback.models import Feedback
+from django import forms
+
+class FeedbackForm(forms.ModelForm):
+    class Meta:
+        model = Feedback
+        fields = ['content', 'rating']

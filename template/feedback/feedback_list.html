@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Отзывы</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f8f9fa;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1, h2 {
+            text-align: center;
+            color: #333;
+        }
+
+        form {
+            background: #fff;
+            padding: 20px;
+            max-width: 600px;
+            margin: 20px auto;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        textarea {
+            width: 100%;
+            height: 80px;
+            padding: 8px;
+            border-radius: 5px;
+            border: 1px solid #bbb;
+            resize: vertical;
+            margin-bottom: 10px;
+        }
+
+        input[type="number"] {
+            width: 60px;
+            padding: 5px;
+            border-radius: 5px;
+            border: 1px solid #bbb;
+            margin-left: 10px;
+        }
+
+        label {
+            font-weight: bold;
+        }
+
+        button {
+            margin-top: 10px;
+            padding: 10px 15px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+
+        button:hover {
+            background-color: #218838;
+        }
+
+        .feedback-item {
+            background: #fff;
+            padding: 15px;
+            margin: 10px auto;
+            max-width: 600px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .feedback-item p {
+            margin: 5px 0;
+        }
+
+        .feedback-actions a,
+        .feedback-actions button {
+            margin-right: 10px;
+            font-size: 14px;
+        }
+
+        .feedback-actions button {
+            background-color: #dc3545;
+        }
+
+        .feedback-actions button:hover {
+            background-color: #c82333;
+        }
+
+        hr {
+            border: none;
+            border-top: 1px solid #ddd;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>Отзывы</h1>
+
+    <!-- Форма для добавления нового отзыва -->
+    <form method="POST" action="{% url 'create_feedback' %}">
+        {% csrf_token %}
+        <textarea name="content" placeholder="Ваш отзыв" required></textarea><br>
+        <label>Рейтинг:</label>
+        <input type="number" name="rating" min="1" max="5" required><br>
+        <button type="submit">Добавить отзыв</button>
+    </form>
+
+    <hr>
+
+    <!-- Список отзывов -->
+    <h2>Все отзывы</h2>
+    {% for feedback in feedbacks %}
+        <div class="feedback-item">
+            <p><strong>{{ feedback.user.username }}</strong> ({{ feedback.rating }}): {{ feedback.content }}</p>
+            <p><em>Создано: {{ feedback.created_at }}</em></p>
+
+            <!-- Кнопки для редактирования и удаления -->
+            {% if feedback.user == request.user %}
+                <div class="feedback-actions">
+                    <a href="{% url 'update_feedback' feedback.id %}">Редактировать</a>
+                    <form method="POST" action="{% url 'delete_feedback' feedback.id %}" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit">Удалить</button>
+                    </form>
+                </div>
+            {% endif %}
+        </div>
+        <hr>
+    {% endfor %}
+<footer>
+    <p>&copy; 2024 Udemy. Все права защищены.</p>
+
+
+</footer>
+
+</body>
+</html>
