@@ -46,7 +46,7 @@ def delete_feedback(request, feedback_id):
     return redirect('feedback_list')
 
 
-# ---------------- API Views ----------------
+
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def feedback_list_api(request):
