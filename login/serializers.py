@@ -1,7 +1,16 @@
 from rest_framework import serializers
 from .models import Profile
-from django.contrib.auth import get_user_model, authenticate
+from django.contrib.auth import authenticate
 from ..main import UserSerializer
+from ..login.models import CustomUser as User
+
+
+
+class UserSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ['id', 'username', 'email', 'first_name', 'last_name']
+
 
 
 class ProfileSerializer(serializers.ModelSerializer):
@@ -21,3 +30,8 @@ class LoginSerializer(serializers.Serializer):
         if not user:
             raise serializers.ValidationError("Invalid username or password.")
         return user
+
+
+
+class LogoutSerializers(serializers.ModelSerializer):
+      pass

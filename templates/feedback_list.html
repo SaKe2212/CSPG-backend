@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+    <h2>Отзывы</h2>
+    <a href="{% url 'create_feedback' %}" class="btn btn-primary mb-3">Добавить отзыв</a>
+
+    {% for fb in feedbacks %}
+    <div class="card mb-3">
+        <div class="card-body">
+            <h5 class="card-title">
+                {{ fb.title|default:"Без заголовка" }}
+                {% if fb.is_anonymous %}
+                    <small>(Аноним)</small>
+                {% else %}
+                    <small>от {{ fb.user.username }}</small>
+                {% endif %}
+            </h5>
+            <p class="card-text">{{ fb.content }}</p>
+
+            {% if fb.pros %}
+            <p><strong>Плюсы:</strong> {{ fb.pros }}</p>
+            {% endif %}
+            {% if fb.cons %}
+            <p><strong>Минусы:</strong> {{ fb.cons }}</p>
+            {% endif %}
+            {% if fb.tags %}
+            <p><strong>Теги:</strong> {{ fb.tags }}</p>
+            {% endif %}
+            <p><strong>Рейтинг:</strong> {{ fb.rating }}/5</p>
+
+            <p>
+                <a href="{% url 'update_feedback' fb.id %}" class="btn btn-sm btn-secondary">Редактировать</a>
+                <a href="{% url 'delete_feedback' fb.id %}" class="btn btn-sm btn-danger">Удалить</a>
+            </p>
+        </div>
+    </div>
+    {% empty %}
+    <p>Отзывов пока нет.</p>
+    {% endfor %}
+</div>
+{% endblock %}
