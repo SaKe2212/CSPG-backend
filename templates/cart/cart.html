@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Корзина - Магазин PRO{% endblock %}
+{% block content %}
+<section class="page-hero">
+    <div>
+        <p class="eyebrow">покупки</p>
+        <h1>Корзина</h1>
+        <p>Проверьте товары перед оформлением заказа.</p>
+    </div>
+    <a href="{% url 'home' %}" class="button">
+        <i class="fas fa-store"></i>
+        <span>В магазин</span>
+    </a>
+</section>
+
+<section class="cart-layout">
+    <div class="cart-list">
+        {% for item in cart_items %}
+        <article class="cart-item">
+            <div class="cart-media">
+                {% if item.product.image %}
+                    <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}">
+                {% else %}
+                    <i class="fas fa-box-open"></i>
+                {% endif %}
+            </div>
+            <div>
+                <h2>{{ item.product.name }}</h2>
+                <p>{{ item.product.description|truncatewords:18 }}</p>
+                <div class="feedback-meta">
+                    <span class="pill">{{ item.quantity }} шт.</span>
+                    <span class="pill pill-rating">${{ item.product.price }} за шт.</span>
+                </div>
+            </div>
+            <strong class="cart-price">${{ item.item_total_price }}</strong>
+        </article>
+        {% empty %}
+        <div class="empty-panel">
+            <div>
+                <i class="fas fa-bag-shopping"></i>
+                <h2>Корзина пуста</h2>
+                <p>Вернитесь в магазин и добавьте товары, которые хотите купить.</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <aside class="summary-panel">
+        <p class="eyebrow">итого</p>
+        <strong>${{ total }}</strong>
+        <p>Сумма рассчитывается по текущему количеству товаров в корзине.</p>
+        <a class="button" href="{% url 'home' %}">Продолжить покупки</a>
+    </aside>
+</section>
+
+<section class="content-block">
+    <div class="page-hero compact-hero">
+        <div>
+            <p class="eyebrow">добавить к заказу</p>
+            <h1>Рекомендации</h1>
+        </div>
+    </div>
+    <div class="catalog-grid">
+        {% for product in recommendations %}
+        <article class="catalog-card">
+            <div class="catalog-media">
+                {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                {% else %}
+                    <i class="fas fa-box-open"></i>
+                {% endif %}
+            </div>
+            <h2>{{ product.name }}</h2>
+            <p>${{ product.price }}</p>
+        </article>
+        {% empty %}
+        <div class="empty-panel">
+            <div>
+                <i class="fas fa-sparkles"></i>
+                <h2>Рекомендаций пока нет</h2>
+                <p>Они появятся, когда в каталоге будет больше товаров.</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}

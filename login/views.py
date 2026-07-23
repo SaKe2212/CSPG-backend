@@ -30,7 +30,7 @@ def register(request):
                 return JsonResponse({'success': False, 'errors': form.errors}, status=400)
     else:
         form = SignUpForm()
-    return render(request, 'register.html', {'form': form})
+    return render(request, 'register/register.html', {'form': form})
 
 class RegisterAPI(APIView):
     def post(self, request):
@@ -41,6 +41,7 @@ class RegisterAPI(APIView):
         return Response({'success': False, 'errors': form.errors}, status=status.HTTP_400_BAD_REQUEST)
 
 def login_view(request):
+    wants_json = 'application/json' in request.headers.get('Accept', '')
     if request.method == 'POST':
         form = LoginForm(request.POST)
         if form.is_valid():
@@ -50,18 +51,26 @@ def login_view(request):
             if not user:
                 similar_users = CustomUser.objects.filter(username__icontains=username[:5])
                 similar_usernames = [u.username for u in similar_users]
-                return JsonResponse({'success': False, 'error': 'Пользователь не найден', 'suggestions': similar_usernames}, status=400)
-            if check_password(password, user.password):
+                if wants_json:
+                    return JsonResponse({'success': False, 'error': 'Пользователь не найден', 'suggestions': similar_usernames}, status=400)
+                messages.error(request, 'Пользователь не найден.')
+            elif check_password(password, user.password):
                 login(request, user)
                 request.session['user_title'] = user.title
-                return JsonResponse({'success': True, 'message': f'Вы вошли как {user.title}', 'redirect_url': '/'})
+                if wants_json:
+                    return JsonResponse({'success': True, 'message': f'Вы вошли как {user.title}', 'redirect_url': '/'})
+                return redirect('home')
             else:
-                return JsonResponse({'success': False, 'error': 'Неверный пароль'}, status=400)
+                if wants_json:
+                    return JsonResponse({'success': False, 'error': 'Неверный пароль'}, status=400)
+                messages.error(request, 'Неверный пароль.')
         else:
-            return JsonResponse({'success': False, 'error': 'Неверный ввод данных'}, status=400)
+            if wants_json:
+                return JsonResponse({'success': False, 'error': 'Неверный ввод данных'}, status=400)
+            messages.error(request, 'Неверный ввод данных.')
     else:
         form = LoginForm()
-    return render(request, 'login.html', {'form': form})
+    return render(request, 'register/login.html', {'form': form})
 
 class LoginAPI(APIView):
     def post(self, request):
@@ -266,6 +275,3 @@ class LogoutAPI(APIView):
     def post(self, request):
         logout(request)
         return Response({'message': 'Вы вышли'}, status=status.HTTP_200_OK)
-
-class HomeView(TemplateView):
-    template_name = 'home.html'

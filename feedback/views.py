@@ -12,7 +12,7 @@ from .serializers import FeedbackSerializer
 @login_required
 def feedback_list(request):
     feedbacks = Feedback.objects.all().order_by('-created_at')
-    return render(request, 'feedback/feedback_list.html', {'feedbacks': feedbacks})
+    return render(request, 'feedback_list.html', {'feedbacks': feedbacks})
 
 @login_required
 def create_feedback(request):
@@ -25,7 +25,7 @@ def create_feedback(request):
             return redirect('feedback_list')
     else:
         form = FeedbackForm()
-    return render(request, 'feedback/create_feedback.html', {'form': form})
+    return render(request, 'create_feedback.html', {'form': form})
 
 @login_required
 def update_feedback(request, feedback_id):
@@ -37,7 +37,7 @@ def update_feedback(request, feedback_id):
             return redirect('feedback_list')
     else:
         form = FeedbackForm(instance=fb)
-    return render(request, 'feedback/update_feedback.html', {'form': form, 'feedback': fb})
+    return render(request, 'update_feedback.html', {'form': form, 'feedback': fb})
 
 @login_required
 def delete_feedback(request, feedback_id):

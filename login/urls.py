@@ -7,9 +7,13 @@ from .views import (
 )
 from django.contrib.auth.decorators import login_required
 
+
+
+app_name = 'login'
 urlpatterns = [
+    path('', login_view, name='login'),
+    path('login/', login_view, name='login_legacy'),
     path('register/', register, name='register'),
-    path('login/', login_view, name='login'),
     path('logout/', logout_view, name='logout'),
     path('profile/', login_required(profile_view), name='profile'),
     path('update_profile/', login_required(update_profile), name='update_profile'),

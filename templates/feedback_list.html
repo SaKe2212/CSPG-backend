@@ -1,41 +1,65 @@
 {% extends "base.html" %}
+{% block title %}Отзывы - Магазин PRO{% endblock %}
 {% block content %}
-<div class="container mt-4">
-    <h2>Отзывы</h2>
-    <a href="{% url 'create_feedback' %}" class="btn btn-primary mb-3">Добавить отзыв</a>
+<section class="page-hero">
+    <div>
+        <p class="eyebrow">обратная связь</p>
+        <h1>Отзывы</h1>
+        <p>Читайте впечатления покупателей и оставляйте свои заметки о товарах.</p>
+    </div>
+    <a href="{% url 'create_feedback' %}" class="button">
+        <i class="fas fa-plus"></i>
+        <span>Добавить отзыв</span>
+    </a>
+</section>
 
+<section class="feedback-grid" aria-label="Список отзывов">
     {% for fb in feedbacks %}
-    <div class="card mb-3">
-        <div class="card-body">
-            <h5 class="card-title">
-                {{ fb.title|default:"Без заголовка" }}
-                {% if fb.is_anonymous %}
-                    <small>(Аноним)</small>
-                {% else %}
-                    <small>от {{ fb.user.username }}</small>
-                {% endif %}
-            </h5>
-            <p class="card-text">{{ fb.content }}</p>
+    <article class="feedback-card">
+        <h2>{{ fb.title|default:"Без заголовка" }}</h2>
+        <div class="feedback-meta">
+            {% if fb.is_anonymous %}
+                <span class="pill">Аноним</span>
+            {% else %}
+                <span class="pill">от {{ fb.user.username }}</span>
+            {% endif %}
+            <span class="pill pill-rating"><i class="fas fa-star"></i> {{ fb.rating }}/5</span>
+            <span class="pill">{{ fb.get_status_display }}</span>
+        </div>
 
-            {% if fb.pros %}
+        <p>{{ fb.content }}</p>
+
+        {% if fb.pros %}
             <p><strong>Плюсы:</strong> {{ fb.pros }}</p>
-            {% endif %}
-            {% if fb.cons %}
+        {% endif %}
+        {% if fb.cons %}
             <p><strong>Минусы:</strong> {{ fb.cons }}</p>
-            {% endif %}
-            {% if fb.tags %}
-            <p><strong>Теги:</strong> {{ fb.tags }}</p>
-            {% endif %}
-            <p><strong>Рейтинг:</strong> {{ fb.rating }}/5</p>
+        {% endif %}
+        {% if fb.tags %}
+            <div class="feedback-tags">
+                <span class="pill">{{ fb.tags }}</span>
+            </div>
+        {% endif %}
 
-            <p>
-                <a href="{% url 'update_feedback' fb.id %}" class="btn btn-sm btn-secondary">Редактировать</a>
-                <a href="{% url 'delete_feedback' fb.id %}" class="btn btn-sm btn-danger">Удалить</a>
-            </p>
+        <div class="feedback-actions">
+            <a href="{% url 'update_feedback' fb.id %}" class="btn btn-secondary">
+                <i class="fas fa-pen"></i>
+                <span>Редактировать</span>
+            </a>
+            <a href="{% url 'delete_feedback' fb.id %}" class="btn btn-danger">
+                <i class="fas fa-trash"></i>
+                <span>Удалить</span>
+            </a>
+        </div>
+    </article>
+    {% empty %}
+    <div class="empty-panel">
+        <div>
+            <i class="fas fa-comment-dots"></i>
+            <h2>Отзывов пока нет</h2>
+            <p>Создайте первый отзыв, чтобы эта страница стала полезной для покупателей.</p>
         </div>
     </div>
-    {% empty %}
-    <p>Отзывов пока нет.</p>
     {% endfor %}
-</div>
+</section>
 {% endblock %}

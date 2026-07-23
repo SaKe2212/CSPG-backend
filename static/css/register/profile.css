@@ -1,0 +1,226 @@
+:root {
+    --bg: #f5f7f2;
+    --surface: #ffffff;
+    --surface-strong: #121514;
+    --surface-soft: #eef3ea;
+    --line: #dfe6dc;
+    --text: #171918;
+    --muted: #67716a;
+    --accent: #0f8b6f;
+    --accent-dark: #0a624f;
+    --accent-soft: #dceee8;
+    --shadow: 0 18px 50px rgba(17, 19, 19, 0.1);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    color: var(--text);
+    background: var(--bg);
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    line-height: 1.5;
+    letter-spacing: 0;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.profile-layout {
+    width: min(960px, calc(100% - 32px));
+    min-height: 100vh;
+    margin: 0 auto;
+    padding: 42px 0;
+    display: grid;
+    place-items: center;
+}
+
+.profile-card {
+    width: 100%;
+    padding: clamp(24px, 5vw, 42px);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+}
+
+.profile-topline,
+.brand,
+.profile-hero,
+.actions,
+.btn,
+.logout-link {
+    display: flex;
+    align-items: center;
+}
+
+.profile-topline {
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.brand {
+    gap: 10px;
+    font-weight: 850;
+}
+
+.brand-mark {
+    width: 42px;
+    height: 42px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    background: var(--surface-strong);
+    border-radius: 8px;
+    font-size: 0.74rem;
+}
+
+.logout-link {
+    min-height: 40px;
+    padding: 0 12px;
+    color: var(--muted);
+    background: var(--surface-soft);
+    border-radius: 999px;
+    font-weight: 800;
+}
+
+.logout-link:hover,
+.logout-link:focus-visible {
+    color: var(--text);
+}
+
+.profile-hero {
+    margin-top: 48px;
+    gap: 20px;
+}
+
+.avatar {
+    width: clamp(74px, 12vw, 118px);
+    height: clamp(74px, 12vw, 118px);
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    color: #fff;
+    background: var(--accent);
+    border-radius: 8px;
+    font-size: clamp(2rem, 5vw, 4rem);
+    font-weight: 900;
+}
+
+.eyebrow {
+    margin: 0 0 8px;
+    color: var(--accent-dark);
+    font-size: 0.78rem;
+    font-weight: 850;
+    text-transform: uppercase;
+}
+
+.profile-hero h1 {
+    margin: 0;
+    font-size: clamp(2.3rem, 6vw, 5rem);
+    line-height: 1.04;
+    letter-spacing: 0;
+}
+
+.profile-hero p:last-child {
+    margin: 10px 0 0;
+    color: var(--muted);
+}
+
+.profile-grid {
+    margin-top: 32px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.profile-field {
+    min-width: 0;
+    padding: 18px;
+    background: var(--surface-soft);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+}
+
+.profile-field-wide {
+    grid-column: 1 / -1;
+}
+
+.profile-field span {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--muted);
+    font-size: 0.82rem;
+    font-weight: 850;
+    text-transform: uppercase;
+}
+
+.profile-field strong {
+    display: block;
+    overflow-wrap: anywhere;
+    font-size: 1.02rem;
+}
+
+.actions {
+    margin-top: 28px;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.btn {
+    min-height: 46px;
+    padding: 0 16px;
+    justify-content: center;
+    gap: 8px;
+    color: #fff;
+    background: var(--accent);
+    border-radius: 999px;
+    font-weight: 850;
+}
+
+.btn:hover,
+.btn:focus-visible {
+    background: var(--accent-dark);
+}
+
+.btn-secondary {
+    color: var(--text);
+    background: var(--accent-soft);
+}
+
+.btn-secondary:hover,
+.btn-secondary:focus-visible {
+    color: var(--text);
+    background: #cce7df;
+}
+
+@media (max-width: 640px) {
+    .profile-layout {
+        width: min(100% - 24px, 960px);
+        padding: 24px 0;
+    }
+
+    .profile-topline,
+    .profile-hero {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .profile-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .btn {
+        width: 100%;
+    }
+}
