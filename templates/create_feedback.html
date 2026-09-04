@@ -1,12 +1,21 @@
 {% extends "base.html" %}
+{% block title %}Добавить отзыв - Магазин PRO{% endblock %}
 {% block content %}
-<div class="container mt-4">
-    <h2>Добавить отзыв</h2>
-    <form method="POST">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit" class="btn btn-success">Создать</button>
-        <a href="{% url 'feedback_list' %}" class="btn btn-secondary">Отмена</a>
-    </form>
-</div>
+<section class="form-shell">
+    <p class="eyebrow">новый отзыв</p>
+    <h1>Добавить отзыв</h1>
+    <div class="form-card">
+        <form method="POST">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <div class="form-actions">
+                <button type="submit" class="btn btn-success">
+                    <i class="fas fa-check"></i>
+                    <span>Создать</span>
+                </button>
+                <a href="{% url 'feedback_list' %}" class="btn btn-secondary">Отмена</a>
+            </div>
+        </form>
+    </div>
+</section>
 {% endblock %}

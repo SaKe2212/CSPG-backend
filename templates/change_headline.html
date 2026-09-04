@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Сменить заголовок - Магазин PRO{% endblock %}
+{% block content %}
+<section class="form-shell">
+    <p class="eyebrow">профиль</p>
+    <h1>Сменить заголовок</h1>
+    <div class="form-card">
+        <form method="POST">
+            {% csrf_token %}
+            <p>
+                <label for="headline">Заголовок</label>
+                <input id="headline" name="headline" type="text" value="{{ request.user.profile.headline|default:'' }}">
+            </p>
+            <div class="form-actions">
+                <button class="btn btn-primary" type="submit">
+                    <i class="fas fa-check"></i>
+                    <span>Сохранить</span>
+                </button>
+                <a class="btn btn-secondary" href="{% url 'login:profile' %}">Отмена</a>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

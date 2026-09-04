@@ -18,7 +18,11 @@ class SignUpForm(UserCreationForm):
         user = super().save(commit=False)
         user.email = self.cleaned_data['email']
         if commit:
-            Profile.objects.create(user=user, fullname=self.cleaned_data['fullname'])
+            user.save()
+            Profile.objects.update_or_create(
+                user=user,
+                defaults={'fullname': self.cleaned_data['fullname']},
+            )
         return user
 
 

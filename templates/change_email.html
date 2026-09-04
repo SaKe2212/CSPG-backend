@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Сменить Email - Магазин PRO{% endblock %}
+{% block content %}
+<section class="form-shell">
+    <p class="eyebrow">контакты</p>
+    <h1>Сменить Email</h1>
+    <div class="form-card">
+        <form method="POST">
+            {% csrf_token %}
+            <p>
+                <label for="new_email">Новый Email</label>
+                <input id="new_email" name="new_email" type="email" value="{{ request.user.email }}">
+            </p>
+            <div class="form-actions">
+                <button class="btn btn-primary" type="submit">
+                    <i class="fas fa-envelope"></i>
+                    <span>Обновить Email</span>
+                </button>
+                <a class="btn btn-secondary" href="{% url 'login:profile' %}">Отмена</a>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

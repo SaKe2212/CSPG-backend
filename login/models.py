@@ -9,6 +9,9 @@ class CustomUser(AbstractUser):
     bio = models.TextField(null=True, blank=True)
     title = models.CharField(max_length=100, default="Без титула")
 
+    rating = models.FloatField(default=0)
+    reviews_count = models.IntegerField(default=0)
+
     def __str__(self):
         return self.username
 

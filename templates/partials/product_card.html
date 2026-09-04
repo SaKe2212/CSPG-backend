@@ -1,0 +1,27 @@
+<article class="product-card{% if compact %} product-card-compact{% endif %}{% if small %} product-card-small{% endif %}" data-product-card data-name="{{ product.name|lower }}" data-category="{{ product.category.name|default:''|lower }}">
+    <div class="product-media">
+        {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+        {% else %}
+            <div class="media-placeholder"><i class="fas fa-box-open"></i></div>
+        {% endif %}
+        <span class="category-pill">{{ product.category.name|default:"Товар" }}</span>
+    </div>
+    <div class="product-body">
+        <h3>{{ product.name }}</h3>
+        {% if not small %}
+            <p>{{ product.description|truncatewords:14 }}</p>
+        {% endif %}
+        <div class="product-meta">
+            <span class="rating-pill"><i class="fas fa-star"></i> {% if product.avg_rating %}{{ product.avg_rating|floatformat:1 }}{% else %}Новый{% endif %}</span>
+            <span class="stock-pill">{{ product.stock }} шт.</span>
+        </div>
+        <div class="product-footer">
+            <strong>${{ product.price }}</strong>
+            <button class="add-to-cart" type="button" data-id="{{ product.id }}">
+                <i class="fas fa-plus"></i>
+                <span>В корзину</span>
+            </button>
+        </div>
+    </div>
+</article>

@@ -1,5 +1,6 @@
 from rest_framework import serializers
-from .models import CartItem, Product
+from rest_framework import serializers
+from .models import Order, OrderItem, Product, CartItem
 
 class CartItemSerializer(serializers.ModelSerializer):
     product_name = serializers.CharField(source='product.name', read_only=True)
@@ -19,3 +20,20 @@ class ProductSerializer(serializers.ModelSerializer):
     class Meta:
         model = Product
         fields = ['id', 'name', 'description', 'price', 'stock', 'model', 'model_year', 'category', 'category_name', 'popularity', 'image', 'host_user', 'host_username']
+
+
+
+class OrderItemSerializer(serializers.ModelSerializer):
+    product_name = serializers.CharField(source="product.name")
+
+    class Meta:
+        model = OrderItem
+        fields = ['id', 'product_name', 'quantity', 'price']
+
+
+class OrderSerializer(serializers.ModelSerializer):
+    items = OrderItemSerializer(many=True)
+
+    class Meta:
+        model = Order
+        fields = ['id', 'total_price', 'status', 'created_at', 'items']

@@ -1,0 +1,63 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход - Магазин PRO</title>
+    <link rel="stylesheet" href="{% static 'css/register/login.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="auth-page">
+<main class="auth-layout">
+    <section class="auth-panel">
+        <a class="brand" href="{% url 'home' %}">
+            <span class="brand-mark">PRO</span>
+            <span>Магазин PRO</span>
+        </a>
+        <div class="auth-copy">
+            <p class="eyebrow">личный кабинет</p>
+            <h1>Войдите, чтобы продолжить покупки.</h1>
+            <p>Профиль, корзина и отзывы собраны в одном аккуратном пространстве.</p>
+        </div>
+        <div class="auth-benefits">
+            <span><i class="fas fa-bag-shopping"></i> Корзина</span>
+            <span><i class="fas fa-star"></i> Отзывы</span>
+            <span><i class="fas fa-user-check"></i> Профиль</span>
+        </div>
+    </section>
+
+    <section class="form-card" aria-labelledby="login-title">
+        <p class="eyebrow">вход</p>
+        <h2 id="login-title">С возвращением</h2>
+
+        {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}
+                <li class="{{ message.tags }}">{{ message }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+            <div class="input-group">
+                {{ form.username.label_tag }}
+                {{ form.username }}
+            </div>
+            <div class="input-group">
+                {{ form.password.label_tag }}
+                {{ form.password }}
+            </div>
+            <button type="submit" class="btn">
+                <i class="fas fa-arrow-right-to-bracket"></i>
+                <span>Войти</span>
+            </button>
+        </form>
+
+        <p class="switch">Нет аккаунта? <a href="{% url 'login:register' %}">Зарегистрируйтесь</a></p>
+    </section>
+</main>
+</body>
+</html>

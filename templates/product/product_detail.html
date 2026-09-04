@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ product.name }} - Магазин PRO{% endblock %}
+{% block content %}
+<section class="detail-layout">
+    <div class="detail-media">
+        {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+        {% else %}
+            <i class="fas fa-box-open"></i>
+        {% endif %}
+    </div>
+    <div class="detail-copy">
+        <p class="eyebrow">{{ product.category.name|default:"товар" }}</p>
+        <h1>{{ product.name }}</h1>
+        <p>{{ product.description }}</p>
+        <div class="feedback-meta">
+            <span class="pill">Модель: {{ product.model_name }}</span>
+            <span class="pill">{{ product.model_year }}</span>
+            <span class="pill">{{ product.stock }} шт.</span>
+        </div>
+        <div class="detail-price">
+            <strong>${{ product.price }}</strong>
+            <a class="button" href="{% url 'cart' %}">В корзину</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

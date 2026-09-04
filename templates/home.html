@@ -1,0 +1,200 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Магазин PRO</title>
+    <link rel="stylesheet" href="{% static 'css/home.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<header class="store-header">
+    <div class="store-nav">
+        <a class="brand" href="{% url 'home' %}">
+            <span class="brand-mark">PRO</span>
+            <span>Магазин PRO</span>
+        </a>
+        <nav class="nav-links" aria-label="Разделы магазина">
+            <a href="#featured">Популярные</a>
+            <a href="#recommended">Рекомендовано</a>
+            <a href="#reviews">Отзывы</a>
+            <a href="#suggestions">Подборка</a>
+        </nav>
+        <div class="nav-actions">
+            <a class="icon-link" href="{% url 'cart' %}" aria-label="Корзина">
+                <i class="fas fa-bag-shopping"></i>
+                <span id="cart-count">0</span>
+            </a>
+            <a class="profile-link" href="{% url 'login:profile' %}">
+                <i class="fas fa-user"></i>
+                <span>Профиль</span>
+            </a>
+        </div>
+    </div>
+</header>
+
+<main id="top">
+    <section class="hero-section">
+        <div class="hero-copy">
+            <p class="eyebrow">умный выбор для каждого дня</p>
+            <h1>Магазин PRO</h1>
+            <p class="hero-text">Популярные товары, честные отзывы и аккуратная подборка в одном спокойном интерфейсе.</p>
+            <div class="hero-actions">
+                <a class="primary-action" href="#featured">Смотреть товары</a>
+                <a class="secondary-action" href="{% url 'feedback_list' %}">Отзывы покупателей</a>
+            </div>
+            <dl class="hero-stats">
+                <div>
+                    <dt>{{ featured_products|length }}</dt>
+                    <dd>популярных</dd>
+                </div>
+                <div>
+                    <dt>{{ recommended_products|length }}</dt>
+                    <dd>рекомендаций</dd>
+                </div>
+                <div>
+                    <dt>{{ latest_feedbacks|length }}</dt>
+                    <dd>отзывов</dd>
+                </div>
+            </dl>
+        </div>
+
+        <div class="hero-showcase" aria-label="Главный товар">
+            {% for product in featured_products %}
+                {% if forloop.first %}
+                <article class="showcase-product">
+                    <div class="showcase-media">
+                        {% if product.image %}
+                            <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                        {% else %}
+                            <div class="media-placeholder"><i class="fas fa-box-open"></i></div>
+                        {% endif %}
+                    </div>
+                    <div class="showcase-info">
+                        <span class="category-pill">{{ product.category.name|default:"Новинка" }}</span>
+                        <h2>{{ product.name }}</h2>
+                        <p>{{ product.description|truncatewords:18 }}</p>
+                        <div class="price-row">
+                            <strong>${{ product.price }}</strong>
+                            <span><i class="fas fa-star"></i> {% if product.avg_rating %}{{ product.avg_rating|floatformat:1 }}{% else %}Новый{% endif %}</span>
+                        </div>
+                    </div>
+                </article>
+                {% endif %}
+            {% empty %}
+                <article class="showcase-product showcase-product-empty">
+                    <div class="showcase-media">
+                        <div class="media-placeholder"><i class="fas fa-store"></i></div>
+                    </div>
+                    <div class="showcase-info">
+                        <span class="category-pill">Каталог</span>
+                        <h2>Добавьте товары</h2>
+                        <p>Когда в базе появятся продукты, этот блок сразу станет витриной магазина.</p>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="shop-tools" aria-label="Поиск товаров">
+        <div>
+            <p class="eyebrow">быстрый поиск</p>
+            <h2>Найдите нужный товар</h2>
+        </div>
+        <label class="search-box">
+            <i class="fas fa-magnifying-glass"></i>
+            <input id="productSearch" type="search" placeholder="Название или категория">
+        </label>
+    </section>
+
+    <section id="featured" class="content-section">
+        <div class="section-heading">
+            <p class="eyebrow">хиты магазина</p>
+            <h2>Популярные товары</h2>
+            <p>Самые заметные позиции с понятной ценой, рейтингом и быстрым добавлением в корзину.</p>
+        </div>
+        <div class="product-grid">
+            {% for product in featured_products %}
+                {% include "partials/product_card.html" with product=product %}
+            {% empty %}
+                <div class="empty-state">
+                    <i class="fas fa-boxes-stacked"></i>
+                    <h3>Товары пока не добавлены</h3>
+                    <p>Добавьте продукты в админке, и здесь появится аккуратная витрина.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section id="recommended" class="content-section tinted-section">
+        <div class="section-heading">
+            <p class="eyebrow">персональная полка</p>
+            <h2>Рекомендовано для вас</h2>
+            <p>Карточки выстроены плотнее, чтобы товары было легко сравнивать взглядом.</p>
+        </div>
+        <div class="product-rail">
+            {% for product in recommended_products %}
+                {% include "partials/product_card.html" with product=product compact=True %}
+            {% empty %}
+                <div class="empty-state empty-state-wide">
+                    <i class="fas fa-sparkles"></i>
+                    <h3>Рекомендации появятся позже</h3>
+                    <p>Как только в каталоге будет больше товаров, этот блок наполнится автоматически.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section id="reviews" class="content-section reviews-section">
+        <div class="section-heading">
+            <p class="eyebrow">голос покупателей</p>
+            <h2>Отзывы покупателей</h2>
+            <p>Последние впечатления помогают выбрать товар без лишнего шума.</p>
+        </div>
+        <div class="review-grid">
+            {% for fb in latest_feedbacks %}
+            <article class="review-card">
+                <div class="review-topline">
+                    <strong>{% if fb.is_anonymous %}Аноним{% else %}{{ fb.user.username }}{% endif %}</strong>
+                    <span><i class="fas fa-star"></i> {{ fb.rating }}/5</span>
+                </div>
+                <h3>{{ fb.title|default:"Отзыв о покупке" }}</h3>
+                <p>{{ fb.content|truncatewords:26 }}</p>
+            </article>
+            {% empty %}
+            <div class="empty-state empty-state-wide">
+                <i class="fas fa-comment-dots"></i>
+                <h3>Отзывов пока нет</h3>
+                <p>Первый отзыв станет здесь главным социальным доказательством.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section id="suggestions" class="content-section">
+        <div class="section-heading">
+            <p class="eyebrow">может понравиться</p>
+            <h2>Подборка товаров</h2>
+            <p>Небольшая сетка для дополнительных находок без перегруза страницы.</p>
+        </div>
+        <div class="suggestion-grid">
+            {% for product in suggested_products %}
+                {% include "partials/product_card.html" with product=product small=True %}
+            {% empty %}
+                <div class="empty-state empty-state-wide">
+                    <i class="fas fa-basket-shopping"></i>
+                    <h3>Подборка готовится</h3>
+                    <p>Добавьте больше товаров, чтобы собрать дополнительную витрину.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+</main>
+
+<div id="cartToast" class="cart-toast" role="status" aria-live="polite">Товар добавлен в корзину</div>
+<button id="backToTop" class="back-to-top" aria-label="Наверх"><i class="fas fa-arrow-up"></i></button>
+
+<script src="{% static 'js/home.js' %}"></script>
+</body>
+</html>

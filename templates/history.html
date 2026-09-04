@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}История покупок - Магазин PRO{% endblock %}
+{% block content %}
+<section class="page-hero">
+    <div>
+        <p class="eyebrow">заказы</p>
+        <h1>История покупок</h1>
+        <p>Все оформленные заказы в одном списке.</p>
+    </div>
+</section>
+
+<section class="feedback-grid">
+    {% for order in orders %}
+    <article class="feedback-card">
+        <h2>Заказ #{{ order.id }}</h2>
+        <div class="feedback-meta">
+            <span class="pill">{{ order.get_status_display }}</span>
+            <span class="pill pill-rating">${{ order.total_price }}</span>
+            <span class="pill">{{ order.created_at|date:"d.m.Y H:i" }}</span>
+        </div>
+    </article>
+    {% empty %}
+    <div class="empty-panel">
+        <div>
+            <i class="fas fa-receipt"></i>
+            <h2>Заказов пока нет</h2>
+            <p>После первой покупки история появится здесь.</p>
+        </div>
+    </div>
+    {% endfor %}
+</section>
+{% endblock %}

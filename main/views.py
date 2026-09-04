@@ -1,24 +1,35 @@
 from django.shortcuts import render, get_object_or_404, redirect
-from django.views.decorators.csrf import csrf_exempt
-from django.http import JsonResponse
 from rest_framework.response import Response
-from rest_framework import status
-from .models import Product, Video, CartItem
+from .models import Product, CartItem, Cart , OrderItem, Order
+from feedback.models import Feedback
 from .forms import ProductForm
 from .serializers import ProductSerializer, CartItemSerializer
-from django.shortcuts import render, get_object_or_404
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from django.contrib.auth.decorators import login_required
-from rest_framework.decorators import api_view, permission_classes
-from rest_framework.permissions import IsAuthenticated
-from rest_framework.response import Response
 from rest_framework import status
-from django.shortcuts import render, get_object_or_404, redirect
-from .models import Product
-from .serializers import ProductSerializer
-from .forms import ProductForm
-from django.contrib.auth.decorators import login_required
+from django.db.models.signals import post_save, post_delete
+from django.dispatch import receiver
+from django.db.models import Avg
+from .serializers import OrderSerializer
+from rest_framework.views import APIView
+from django.views.generic import TemplateView
+
+
+
+class HomeView(TemplateView):
+    template_name = 'home.html'
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        products = Product.objects.select_related('category').annotate(
+            avg_rating=Avg('feedbacks__rating')
+        )
+        context['featured_products'] = products.order_by('-popularity', 'name')[:6]
+        context['recommended_products'] = products.order_by('-id')[:8]
+        context['suggested_products'] = products.order_by('-stock', 'name')[:6]
+        context['latest_feedbacks'] = Feedback.objects.select_related('user').order_by('-created_at')[:3]
+        return context
 
 
 @login_required
@@ -99,7 +110,7 @@ def api_top_products(request):
 @login_required
 def cart_view(request):
     cart_items = CartItem.objects.filter(user=request.user)
-    total = sum([item.total_price for item in cart_items])
+    total = sum([item.item_total_price for item in cart_items])
     recommendations = Product.objects.exclude(
         id__in=cart_items.values_list('product_id', flat=True)
     ).order_by('-popularity')[:5]  
@@ -167,3 +178,134 @@ def recommendations_api(request):
     return Response({'recommendations': data})
 
 
+
+
+@receiver(post_save, sender=Feedback)
+def update_user_rating(sender, instance, **kwargs):
+    user = instance.user
+    feedbacks = Feedback.objects.filter(user=user)
+
+    avg_rating = feedbacks.aggregate(avg=Avg('rating'))['avg'] or 0
+    total_likes = sum(f.likes for f in feedbacks)
+
+    user.rating = round(avg_rating + (total_likes * 0.1), 2)
+    user.reviews_count = feedbacks.count()
+    user.save()
+
+
+@receiver(post_delete, sender=Feedback)
+def update_user_rating_on_delete(sender, instance, **kwargs):
+    user = instance.user
+    feedbacks = Feedback.objects.filter(user=user)
+
+    avg_rating = feedbacks.aggregate(avg=Avg('rating'))['avg'] or 0
+    total_likes = sum(f.likes for f in feedbacks)
+
+    user.rating = round(avg_rating + (total_likes * 0.1), 2)
+    user.reviews_count = feedbacks.count()
+    user.save()
+
+
+@api_view(['GET'])
+def user_rating_api(request, user_id):
+    user = user.objects.filter(id=user_id).first()
+    if not user:
+        return Response({'error': 'User not found'}, status=404)
+
+    return Response({
+        'username': user.username,
+        'rating': user.rating,
+        'reviews_count': user.reviews_count
+    })
+
+
+
+
+def create_order_from_cart(usergit):
+    cart = Cart.objects.get(user=user)
+
+    order = Order.objects.create(
+        user=user,
+        total_price=cart.total_price()
+    )
+
+    for item in cart.items.all():
+        OrderItem.objects.create(
+            order=order,
+            product=item.product,
+            quantity=item.quantity,
+            price=item.product.price
+        )
+
+    cart.items.all().delete()
+
+    return order
+
+
+
+
+class PurchaseHistoryAPI(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        orders = Order.objects.filter(user=request.user).order_by('-created_at')
+        serializer = OrderSerializer(orders, many=True)
+        return Response(serializer.data)
+    
+
+@login_required
+def purchase_history(request):
+    orders = Order.objects.filter(user=request.user).order_by('-created_at')
+    return render(request, 'history.html', {'orders': orders})
+
+
+class CreateOrderAPI(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        cart = Cart.objects.get(user=request.user)
+
+        if not cart.items.exists():
+            return Response({"error": "Корзина пуста"}, status=400)
+
+        order = Order.objects.create(
+            user=request.user,
+            total_price=cart.total_price()
+        )
+
+        for item in cart.items.all():
+            OrderItem.objects.create(
+                order=order,
+                product=item.product,
+                quantity=item.quantity,
+                price=item.product.price
+            )
+
+        cart.items.all().delete()
+
+        return Response({"message": "Заказ создан", "order_id": order.id})
+    
+
+
+class OrderHistoryAPI(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        orders = Order.objects.filter(user=request.user).order_by('-created_at')
+
+        data = []
+        for order in orders:
+            data.append({
+                "id": order.id,
+                "status": order.status,
+                "total_price": order.total_price,
+                "items": [
+                    {
+                        "product": item.product.name,
+                        "quantity": item.quantity
+                    }
+                    for item in order.items.all()
+                ]
+            })
+
+        return Response(data)
